@@ -14,6 +14,16 @@ const SOCIAL_DOMAINS = [
   "behance.net",
 ];
 
+const UI_NOISE_LINES = [
+  /^\d{2}\s*\/\/\s*.+$/i,
+  /^\/\/\s*[^/\n]{2,40}$/i,
+  /^(inquire for project|view case study\s*→?|view full interactive resume|call directly|send email|copy|scroll|explore projects|resume|contact me|>\s*terminal|connect:?|available to call|quick response)$/i,
+  /^(all|featured)\s*(featured)?$/i,
+  /^category\s*:\s*.+$/i,
+  /^(php|react js|next js|all)(\s+(php|react js|next js|featured|all))+$/i,
+  /^all technologies\b.+$/i,
+];
+
 function decodeHtmlEntities(input: string): string {
   return input
     .replace(/&nbsp;/gi, " ")
@@ -29,15 +39,51 @@ function decodeHtmlEntities(input: string): string {
 }
 
 function cleanText(html: string): string {
-  return decodeHtmlEntities(
+  const raw = decodeHtmlEntities(
     html
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/<\/(p|div|li|tr|h[1-6]|section|article)>/gi, "\n")
       .replace(/<[^>]+>/g, " ")
   )
     .replace(/[ \t]+/g, " ")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    .replace(/\r/g, "");
+
+  const lines = raw
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => {
+      if (!line) return false;
+      return !UI_NOISE_LINES.some((re) => re.test(line));
+    });
+
+  // Compact skill meter patterns like: "HTML5 Primary" + "98 %" + "Frontend"
+  const compacted: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const cur = lines[i];
+    const next = lines[i + 1];
+    const next2 = lines[i + 2];
+    if (next && /^\d{1,3}\s*%$/.test(next)) {
+      const skillName = cur.replace(/\s+Primary$/i, "").trim();
+      const pct = next.replace(/\s+/g, "");
+      if (
+        next2 &&
+        next2.length <= 32 &&
+        /^(frontend|backend|devops|tools|ai|database|cloud|mobile|design|testing)/i.test(
+          next2
+        )
+      ) {
+        compacted.push(`- **${skillName}** (${pct} — ${next2})`);
+        i += 2;
+      } else {
+        compacted.push(`- **${skillName}** (${pct})`);
+        i += 1;
+      }
+      continue;
+    }
+    compacted.push(cur);
+  }
+
+  return compacted.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 export function normalizeWebsiteUrl(rawUrl: string): string {
@@ -53,7 +99,9 @@ export function normalizeWebsiteUrl(rawUrl: string): string {
   try {
     parsed = new URL(withProtocol);
   } catch {
-    throw new Error("Please enter a valid website URL (e.g. https://example.com).");
+    throw new Error(
+      "Please enter a valid website URL (e.g. https://example.com)."
+    );
   }
 
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
@@ -82,7 +130,11 @@ function extractMetaDescription(html: string): string {
 function extractTitle(html: string, fallbackUrl: string): string {
   const titleMatch = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
   if (titleMatch?.[1]) {
-    const cleaned = cleanText(titleMatch[1]);
+    const cleaned = decodeHtmlEntities(
+      titleMatch[1].replace(/<[^>]+>/g, " ")
+    )
+      .replace(/\s+/g, " ")
+      .trim();
     if (cleaned) return cleaned;
   }
   const h1Match = /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html);
@@ -95,7 +147,8 @@ function extractTitle(html: string, fallbackUrl: string): string {
 
 function extractEmails(text: string, html: string): string[] {
   const found = new Set<string>();
-  const mailtoRegex = /mailto:([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi;
+  const mailtoRegex =
+    /mailto:([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi;
   let m: RegExpExecArray | null;
   while ((m = mailtoRegex.exec(html)) !== null) {
     found.add(m[1].toLowerCase());
@@ -109,6 +162,33 @@ function extractEmails(text: string, html: string): string[] {
   return Array.from(found).slice(0, 6);
 }
 
+function extractPhones(text: string, html: string): string[] {
+  const byLast10 = new Map<string, string>();
+  const addPhone = (raw: string) => {
+    const cleaned = raw.replace(/\s+/g, " ").trim();
+    const digits = cleaned.replace(/\D/g, "");
+    if (digits.length < 10 || digits.length > 15) return;
+    const key = digits.slice(-10);
+    const existing = byLast10.get(key);
+    // Prefer formatted number with country code (+)
+    if (!existing || (cleaned.startsWith("+") && !existing.startsWith("+"))) {
+      byLast10.set(key, cleaned);
+    }
+  };
+
+  const telRegex = /tel:([+\d][\d\s().-]{7,18}\d)/gi;
+  let m: RegExpExecArray | null;
+  while ((m = telRegex.exec(html)) !== null) {
+    addPhone(m[1]);
+  }
+  const phoneRegex =
+    /(\+\d{1,3}[\s.-]?\d{3,5}[\s.-]?\d{3,6}(?:[\s.-]?\d{2,4})?)/g;
+  while ((m = phoneRegex.exec(text)) !== null) {
+    addPhone(m[1]);
+  }
+  return Array.from(byLast10.values()).slice(0, 4);
+}
+
 function extractLinks(html: string, pageUrl: string, origin: string) {
   const internalLinks = new Set<string>();
   const socialLinks = new Set<string>();
@@ -117,7 +197,12 @@ function extractLinks(html: string, pageUrl: string, origin: string) {
 
   while ((m = hrefRegex.exec(html)) !== null) {
     const rawHref = m[1].trim();
-    if (!rawHref || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:") || rawHref.startsWith("javascript:")) {
+    if (
+      !rawHref ||
+      rawHref.startsWith("mailto:") ||
+      rawHref.startsWith("tel:") ||
+      rawHref.startsWith("javascript:")
+    ) {
       continue;
     }
     try {
@@ -152,7 +237,6 @@ function extractLinks(html: string, pageUrl: string, origin: string) {
 }
 
 function extractSections(html: string, pageTitle: string): CrawledSection[] {
-  // Prefer <main> or <article> or <body>
   const bodyMatch =
     /<main[^>]*>([\s\S]*?)<\/main>/i.exec(html) ??
     /<body[^>]*>([\s\S]*?)<\/body>/i.exec(html);
@@ -160,49 +244,83 @@ function extractSections(html: string, pageTitle: string): CrawledSection[] {
 
   const stripped = rawBody
     .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<(script|style|noscript|svg|iframe|template)[^>]*>[\s\S]*?<\/\1>/gi, " ");
+    .replace(
+      /<(script|style|noscript|svg|iframe|template|nav)[^>]*>[\s\S]*?<\/\1>/gi,
+      " "
+    );
 
   const sections: CrawledSection[] = [];
-  const headingSplitRegex = /(<h[1-4][^>]*>[\s\S]*?<\/h[1-4]>)/gi;
-  const parts = stripped.split(headingSplitRegex);
+  const headingSplitRegex = /(<h([1-4])[^>]*>[\s\S]*?<\/h\2>)/gi;
 
+  let currentH2: string | undefined = undefined;
   let currentHeading = pageTitle || "Overview";
+  let currentLevel = 1;
+  let lastIndex = 0;
 
-  for (const part of parts) {
-    if (!part.trim()) continue;
-    const isHeading = /^<h[1-4][^>]*>/i.test(part);
-    if (isHeading) {
-      const headingText = cleanText(part).replace(/\n/g, " ").trim();
-      if (headingText.length >= 2 && headingText.length <= 160) {
-        currentHeading = headingText;
-      }
-      continue;
+  const pushContent = (rawSegment: string) => {
+    const content = cleanText(rawSegment);
+    if (content.length < 20) return;
+
+    const parentHeading =
+      currentLevel >= 3 && currentH2 && currentH2 !== currentHeading
+        ? currentH2
+        : undefined;
+
+    if (content.length <= 2400) {
+      sections.push({
+        heading: currentHeading,
+        ...(parentHeading ? { parentHeading } : {}),
+        content,
+      });
+      return;
     }
 
-    const content = cleanText(part);
-    if (content.length < 25) continue;
-
-    // Split very large chunks so search retrieval stays focused
-    if (content.length <= 1200) {
-      sections.push({ heading: currentHeading, content });
-    } else {
-      const paragraphs = content.split(/\n+/).filter((p) => p.trim().length > 0);
-      let buffer = "";
-      for (const para of paragraphs) {
-        if ((buffer + "\n" + para).length > 1000 && buffer.length > 0) {
-          sections.push({ heading: currentHeading, content: buffer.trim() });
-          buffer = para;
-        } else {
-          buffer = buffer ? `${buffer}\n${para}` : para;
-        }
-      }
-      if (buffer.trim().length >= 25) {
-        sections.push({ heading: currentHeading, content: buffer.trim() });
+    const lines = content.split("\n").filter((l) => l.trim().length > 0);
+    let buffer = "";
+    for (const line of lines) {
+      if ((buffer + "\n" + line).length > 1800 && buffer.length > 0) {
+        sections.push({
+          heading: currentHeading,
+          ...(parentHeading ? { parentHeading } : {}),
+          content: buffer.trim(),
+        });
+        buffer = line;
+      } else {
+        buffer = buffer ? `${buffer}\n${line}` : line;
       }
     }
+    if (buffer.trim().length >= 20) {
+      sections.push({
+        heading: currentHeading,
+        ...(parentHeading ? { parentHeading } : {}),
+        content: buffer.trim(),
+      });
+    }
+  };
+
+  let match: RegExpExecArray | null;
+  while ((match = headingSplitRegex.exec(stripped)) !== null) {
+    const beforeHeading = stripped.slice(lastIndex, match.index);
+    pushContent(beforeHeading);
+
+    const level = Number(match[2]);
+    const headingText = decodeHtmlEntities(match[1].replace(/<[^>]+>/g, " "))
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (headingText.length >= 2 && headingText.length <= 160) {
+      currentHeading = headingText;
+      currentLevel = level;
+      if (level <= 2) {
+        currentH2 = headingText;
+      }
+    }
+
+    lastIndex = match.index + match[0].length;
   }
 
-  // Fallback if page has minimal semantic structure
+  pushContent(stripped.slice(lastIndex));
+
   if (sections.length === 0) {
     const fallbackText = cleanText(stripped);
     if (fallbackText.length > 15) {
@@ -213,7 +331,15 @@ function extractSections(html: string, pageTitle: string): CrawledSection[] {
     }
   }
 
-  return sections.slice(0, 40);
+  return sections.slice(0, 60);
+}
+
+function getShortSubjectName(siteTitle: string): string {
+  const cleaned = siteTitle.split(/[|–—-]/)[0]?.trim() ?? siteTitle.trim();
+  if (cleaned.length >= 2 && cleaned.length <= 36) {
+    return cleaned;
+  }
+  return "this website";
 }
 
 const NOISY_HEADING =
@@ -228,79 +354,80 @@ function isCleanHeading(heading: string, pageTitle: string): boolean {
   return true;
 }
 
-function formatHeadingQuestion(heading: string): string {
-  const clean = heading.replace(/[:.\s]+$/, "").trim();
-  if (clean.endsWith("?")) return clean;
-  if (/^(what|how|who|why|when|where)\b/i.test(clean)) return `${clean}?`;
-  if (/\b(skill|tool|framework|stack|tech|service|feature|pricing|plan|product)\b/i.test(clean)) {
-    return `What are the ${clean}?`;
-  }
-  return `Tell me about ${clean}`;
-}
-
 export function generateStarterQuestions(
   pages: CrawledPage[],
   siteName: string
 ): string[] {
+  const subject = getShortSubjectName(pages[0]?.title || siteName);
   const questions: string[] = [];
   const seen = new Set<string>();
 
   const addQuestion = (q: string) => {
-    const normalized = q.trim().toLowerCase();
-    if (!q.trim() || seen.has(normalized) || questions.length >= 4) return;
-    seen.add(normalized);
+    const key = q.trim().toLowerCase();
+    if (!q.trim() || seen.has(key) || questions.length >= 4) return;
+    seen.add(key);
     questions.push(q.trim());
   };
 
-  const candidates: string[] = [];
-  const seenHeadings = new Set<string>();
-  for (const page of pages) {
-    for (const sec of page.sections) {
-      const h = sec.heading.trim();
-      const key = h.toLowerCase();
-      if (!seenHeadings.has(key) && isCleanHeading(h, page.title)) {
-        seenHeadings.add(key);
-        candidates.push(h);
+  const allSections = pages.flatMap((p) => p.sections);
+  const combinedHeadings = allSections
+    .map((s) => `${s.parentHeading ?? ""} ${s.heading}`)
+    .join("\n");
+  const combinedText = allSections
+    .map((s) => `${s.heading}\n${s.content}`)
+    .join("\n");
+
+  // Dynamically generate natural, accurate questions based on what was ACTUALLY found on the live URL
+  if (/\b(projects?|portfolio|case stud(?:y|ies)|implementations?)\b/i.test(combinedHeadings)) {
+    addQuestion(`What projects has ${subject} built?`);
+  }
+
+  if (/\b(skills?|tools?|frameworks?|stacks?|technolog(?:y|ies)|arsenal)\b/i.test(combinedHeadings)) {
+    addQuestion(`What skills and technologies does ${subject} use?`);
+  }
+
+  if (/\b(experience|track record|career|intern|sopra|concentrix|employment)\b/i.test(combinedText)) {
+    addQuestion(`What is ${subject}'s work experience and education?`);
+  }
+
+  if (/\b(services?|expertise|solutions?|pricing|plans?|offers?)\b/i.test(combinedHeadings)) {
+    addQuestion(`What services does ${subject} offer?`);
+  }
+
+  const hasContact = pages.some(
+    (p) =>
+      p.emails.length > 0 ||
+      (p.phones && p.phones.length > 0) ||
+      p.socialLinks.length > 0
+  );
+  if (hasContact && questions.length < 4) {
+    addQuestion(`How can I contact ${subject}?`);
+  }
+
+  // For non-portfolio websites (blogs, docs, SaaS, etc.), fill from top crawled headings
+  if (questions.length < 4) {
+    const topHeadings = Array.from(
+      new Set(
+        pages.flatMap((p) =>
+          p.sections
+            .map((s) => s.parentHeading || s.heading)
+            .filter((h) => isCleanHeading(h, p.title))
+        )
+      )
+    );
+    for (const h of topHeadings) {
+      if (questions.length >= 4) break;
+      if (h.endsWith("?")) {
+        addQuestion(h);
+      } else {
+        addQuestion(`Tell me about ${h}`);
       }
     }
   }
 
-  // Prioritize key high-signal section categories if present on the site
-  const priorityPatterns = [
-    /\b(projects?|portfolio|case stud(?:y|ies)|implementations?)\b/i,
-    /\b(skills?|tools?|frameworks?|stacks?|technolog(?:y|ies))\b/i,
-    /\b(services?|features?|solutions?|pricing|plans?|offers?)\b/i,
-    /\b(experience|track record|career|about|education|faqs?)\b/i,
-  ];
-
-  for (const pattern of priorityPatterns) {
-    const match = candidates.find((h) => pattern.test(h));
-    if (match) {
-      addQuestion(formatHeadingQuestion(match));
-    }
-  }
-
-  // Fill remaining slots with top crawled headings (e.g. FAQ questions or main topics)
-  for (const h of candidates) {
-    if (questions.length >= 3) break;
-    addQuestion(formatHeadingQuestion(h));
-  }
-
-  // Add contact question if emails or social links were discovered
-  const hasContact = pages.some(
-    (p) =>
-      p.emails.length > 0 ||
-      p.socialLinks.length > 0 ||
-      p.sections.some((s) => /contact|conversation|reach|hire/i.test(s.heading))
-  );
-  if (hasContact && questions.length < 4) {
-    addQuestion("How can I contact you?");
-  }
-
-  // Fallback if a minimal page had very few headings
   if (questions.length === 0) {
-    addQuestion(`What is ${siteName} about?`);
-    addQuestion("How can I contact you?");
+    addQuestion(`What is ${subject} about?`);
+    addQuestion(`How can I contact ${subject}?`);
   }
 
   return questions.slice(0, 4);
@@ -348,7 +475,10 @@ export async function crawlWebsite(
       }
 
       const contentType = res.headers.get("content-type") ?? "";
-      if (!contentType.includes("text/html") && !contentType.includes("application/xhtml")) {
+      if (
+        !contentType.includes("text/html") &&
+        !contentType.includes("application/xhtml")
+      ) {
         if (pages.length === 0) {
           firstError = `URL did not return HTML content (${contentType || "unknown type"}).`;
         }
@@ -359,8 +489,11 @@ export async function crawlWebsite(
       const title = extractTitle(html, res.url || currentUrl);
       const description = extractMetaDescription(html);
       const sections = extractSections(html, title);
-      const fullText = `${description}\n${sections.map((s) => s.content).join("\n")}`;
-      const emails = extractEmails(fullText, html);
+      const rawVisibleText = `${description}\n${sections
+        .map((s) => `${s.heading}\n${s.content}`)
+        .join("\n")}`;
+      const emails = extractEmails(rawVisibleText, html);
+      const phones = extractPhones(rawVisibleText, html);
       const { internalLinks, socialLinks } = extractLinks(
         html,
         res.url || currentUrl,
@@ -373,6 +506,7 @@ export async function crawlWebsite(
         description,
         sections,
         emails,
+        phones,
         socialLinks,
         crawledAt: Date.now(),
       });

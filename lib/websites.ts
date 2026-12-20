@@ -2,6 +2,7 @@ export type AccentColor = "indigo" | "emerald" | "cyan" | "violet" | "rose";
 
 export interface CrawledSection {
   heading: string;
+  parentHeading?: string;
   content: string;
 }
 
@@ -11,6 +12,7 @@ export interface CrawledPage {
   description: string;
   sections: CrawledSection[];
   emails: string[];
+  phones?: string[];
   socialLinks: string[];
   crawledAt: number;
 }

@@ -795,17 +795,7 @@ export function AdminPanel({ username }: AdminPanelProps) {
                     className="w-full rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
                   />
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">
-                    Source Website URL
-                  </label>
-                  <input
-                    type="text"
-                    value={selectedSite.url}
-                    onChange={(e) => updateSelectedLocal("url", e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
-                  />
-                </div>
+
                 <div>
                   <label className="mb-1 block text-xs font-medium text-gray-700">
                     Chatbot Name
