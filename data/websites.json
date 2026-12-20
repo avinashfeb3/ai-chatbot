@@ -1,0 +1,185 @@
+[
+  {
+    "id": "avinash-singh-portfo-07a1",
+    "name": "Avinash Singh Portfolio",
+    "url": "https://avinashsingh.vercel.app/",
+    "botName": "Avinash Singh Portfolio Assistant",
+    "botSubtitle": "Answers from avinashsingh.vercel.app",
+    "welcomeMessage": "Hi! Ask me anything about Avinash Singh Portfolio. I answer directly from the website's live content.",
+    "accentColor": "indigo",
+    "starterQuestions": [
+      "What is Avinash Singh Portfolio about?",
+      "How can I contact you?",
+      "What topics or projects are on this site?"
+    ],
+    "enabled": true,
+    "pages": [
+      {
+        "url": "https://avinashsingh.vercel.app/",
+        "title": "Avinash Singh | Full-Stack Developer in Delhi",
+        "description": "Avinash Singh is a Full-Stack Developer in Delhi specializing in Next.js, React, Laravel, PHP, MySQL, and high-performance web applications.",
+        "sections": [
+          {
+            "heading": "Avinash Singh | Full-Stack Developer in Delhi",
+            "content": "Available for high-impact roles & projects \n\n Hello, World! I am"
+          },
+          {
+            "heading": "Avinash Singh",
+            "content": "Software Developer\n\n Specializing in React Js & Next JS , Laravel, PHP and MYSQL , and buttery-smooth GSAP motion . I bridge systems architecture and creative engineering to craft high-performance digital products.\n Explore Projects Resume Contact Me > terminal \n Connect: \n 4 + \n Years Experience\n Architecting web apps & scalable backends\n\n 6 + \n Projects Completed\n Production web applications delivered\n\n 18 k+ \n Code Commits\n Across open-source and enterprise repos\n\n Scroll \n\n \n\n 01 // About Me"
+          },
+          {
+            "heading": "Avinash Singh",
+            "content": "Software Developer\n Location Delhi, India \n Experience 4+ Years \n\n Next.js React 19 GSAP Laravel PHP MYSQL Tailwind CSS Bootstrap Node.js MongoDB Git GitHub \n\n // Background & Vision"
+          },
+          {
+            "heading": "Turning complex system requirements into seamless, fluid interfaces.",
+            "content": "I am a software developer with over four years of specialized experience building resilient, full-stack web architectures and cinematic front-end applications. My work spans scalable enterprise dashboards, high-converting retail platforms, and custom WebGL/canvas motion experiences.\n I believe great digital software requires equal respect for backend integrity and front-end emotion. By combining the power of Next.js App Router , strict TypeScript type safety, and GSAP choreographies , I ensure every product I touch is not only technically bulletproof, but memorable to every user.\n Micro-interaction & motion design \n Laravel & PHP development \n Full-stack Next.js & Node.js architecture \n Decoupled REST API services \n High-volume database query tuning \n Pixel-perfect translation from Figma \n\n “ Code is poetry in motion. When engineering rigor marries visual flair, the result is an unforgettable user experience."
+          },
+          {
+            "heading": "Performance Engineering",
+            "content": "Obsessed with sub-second page loads, minimal layout shifts, tree-shaking, and optimizing Next.js Core Web Vitals to score 95+ consistently."
+          },
+          {
+            "heading": "Cinematic Motion & GSAP",
+            "content": "Crafting 60fps micro-interactions, scrub-based ScrollTriggers, and fluid physics-inspired UI choreography that enriches narrative without sacrificing speed."
+          },
+          {
+            "heading": "Resilient Architecture",
+            "content": "Designing clean modular TypeScript codebases, decoupled API services, strict type safety, and robust state management with modern patterns."
+          },
+          {
+            "heading": "Pixel-Perfect Fidelity",
+            "content": "Bridging the gap between Figma designs and production code with pixel precision, fluid typography, responsive layouts, and accessibility.\n\n \n 02 // Services & Expertise"
+          },
+          {
+            "heading": "High-Impact Services Engineered For Scale & Speed",
+            "content": "Whether launching an ambitious new product or supercharging an existing codebase, I deliver battle-tested technical execution from architecture to final polish."
+          },
+          {
+            "heading": "Website Development",
+            "content": "Building modern, high-performing websites tailored to your business goals, audience, and brand.\n Key Deliverables: Custom website architecture \n Scalable frontend development \n Third-party integrations \n Production deployment setup \n\n Inquire for Project"
+          },
+          {
+            "heading": "Web Designer",
+            "content": "Designing clean, engaging, and conversion-focused interfaces that make your brand stand out online.\n Key Deliverables: User-focused page layouts \n Modern visual design systems \n Clear calls to action \n Brand-aligned UI styling \n\n Inquire for Project"
+          },
+          {
+            "heading": "Frontend Developer",
+            "content": "Developing fast, accessible, and maintainable frontend experiences with modern web technologies.\n Key Deliverables: Reusable React components \n Interactive user interfaces \n API and CMS integration \n Accessible semantic markup \n\n Inquire for Project"
+          },
+          {
+            "heading": "Mobile Responsive Website",
+            "content": "Creating seamless website experiences that look and work beautifully across phones, tablets, and desktops.\n Key Deliverables: Mobile-first layouts \n Cross-browser compatibility \n Touch-friendly interactions \n Responsive performance tuning \n\n Inquire for Project"
+          },
+          {
+            "heading": "Website Testing",
+            "content": "Testing every important part of your website to deliver a reliable, polished, and frustration-free experience.\n Key Deliverables: Functional and usability testing \n Responsive device testing \n Browser compatibility checks \n Bug reporting and fixes \n\n Inquire for Project"
+          },
+          {
+            "heading": "CRM & ERP Development",
+            "content": "Developing customized CRM and ERP solutions that organize operations, automate workflows, and support growth.\n Key Deliverables: Custom business workflows \n Customer and inventory management \n Reports and admin dashboards \n Role-based access controls \n\n Inquire for Project"
+          },
+          {
+            "heading": "Static & Dynamic Website Development",
+            "content": "Delivering everything from lightweight static pages to data-driven dynamic websites with content that is easy to manage.\n Key Deliverables: SEO-friendly static pages \n Dynamic database-driven content \n CMS and admin functionality \n Secure forms and integrations \n\n Inquire for Project \n\n 03 // Technical Arsenal"
+          },
+          {
+            "heading": "Tools, Frameworks & Modern Stacks",
+            "content": "Engineered with deep specialization in modern React/Next.js ecosystems and production-grade scalable backends.\n All Technologies Frontend & Motion Backend & Databases DevOps & Hosting Tools & Testing AI Tools \n HTML5 Primary \n 98 % \n Frontend \n CSS3 Primary \n 97 % \n Frontend \n JavaScript Primary \n 95 % \n Frontend \n Bootstrap \n 92 % \n Frontend \n Tailwind Primary \n 96 % \n Frontend \n Sass \n 88 % \n Frontend \n React Js Primary \n 95 % \n Frontend \n Next Js Primary \n 96 % \n Frontend \n Node Js Primary \n 92 % \n Backend \n Mongo DB \n 87 % \n Backend \n PHP Primary \n 91 % \n Backend \n MySQL \n 89 % \n Backend \n Laravel Primary \n 93 % \n Backend \n AWS \n 65 % \n DevOps & Hosting \n Hostinger \n 80 % \n DevOps & Hosting \n cPanel \n 82 % \n DevOps & Hosting \n FileZilla (FTP) \n 85 % \n DevOps & Hosting \n Git Primary \n 95 % \n Tools & Testing \n Github Primary \n 94 % \n Tools & Testing \n Postman \n 90 % \n Tools & Testing \n API Testing \n 90 % \n Tools & Testing \n Debugging Primary \n 94 % \n Tools & Testing"
+          },
+          {
+            "heading": "Tools, Frameworks & Modern Stacks",
+            "content": "Bug Fixing Primary \n 94 % \n Tools & Testing \n ChatGPT \n 85 % \n AI-Assisted Development \n Claude \n 85 % \n AI-Assisted Development \n Google Antigravity \n 75 % \n AI-Assisted Development \n GitHub Copilot \n 85 % \n AI-Assisted Development \n Cursor \n 85 % \n AI-Assisted Development \n AI-Assisted Development \n 88 % \n AI-Assisted Development \n AI-Assisted Code Generation \n 90 % \n AI-Assisted Development \n AI-Assisted Debugging \n 85 % \n AI-Assisted Development \n AI-Assisted Code Optimization \n 85 % \n AI-Assisted Development \n AI-Assisted Refactoring \n 85 % \n AI-Assisted Development \n AI-Assisted API Development \n 80 % \n AI-Assisted Development \n AI-Assisted SQL Query Generation \n 80 % \n AI-Assisted Development \n AI-Assisted Documentation \n 85 % \n AI-Assisted Development \n AI-Assisted Troubleshooting \n 85 % \n AI-Assisted Development \n 04 // Portfolio"
+          },
+          {
+            "heading": "Featured Projects & System Implementations",
+            "content": "Every application engineered with production-ready architecture, high frame rates, and exceptional attention to user experience.\n\n All PHP React JS Next JS \n PHP Featured \n Category : PHP"
+          },
+          {
+            "heading": "Online Travel Agency",
+            "content": "Travel booking and tour management website\n A PHP-based travel platform for browsing destinations, managing tour packages, and handling customer bookings.\n PHP MySQL HTML5 CSS3 \n\n View Case Study → \n\n All Featured \n Category : All"
+          },
+          {
+            "heading": "Online Beauty Spa",
+            "content": "Modern beauty and wellness service website\n A polished website presenting beauty spa services, treatment information, and a welcoming online brand experience.\n HTML5 CSS3 JavaScript Responsive Design \n\n View Case Study → \n\n Next JS Featured \n Category : Next JS"
+          },
+          {
+            "heading": "LRS Services",
+            "content": "Professional services website\n A Next.js website for presenting LRS Services with a clear, professional, and responsive digital presence.\n Next Js React Js Tailwind Responsive Design \n\n View Case Study → \n\n React JS \n Category : React JS"
+          },
+          {
+            "heading": "Borcelle Catering",
+            "content": "Catering business website\n A React-based catering website that highlights food services, menus, and event catering offerings.\n React Js JavaScript CSS3 Responsive Design \n\n View Case Study → \n\n React JS \n Category : React JS"
+          },
+          {
+            "heading": "Online Business",
+            "content": "Business website for online services\n A React website designed to present an online business, its offerings, and its value to prospective customers.\n React Js JavaScript CSS3 Responsive Design \n\n View Case Study → \n\n React JS \n Category : React JS"
+          },
+          {
+            "heading": "Online Grocery Store",
+            "content": "Online grocery shopping experience\n A React-based grocery store interface for presenting products and creating a smooth online shopping experience.\n React Js JavaScript CSS3 Responsive Design \n\n View Case Study → \n\n 05 // Career Journey & Experience"
+          },
+          {
+            "heading": "Work Experience & Track Record",
+            "content": "Full-time software engineering roles and intensive web development internships delivering production-grade web applications.\n View Full Interactive Resume"
+          },
+          {
+            "heading": "Software Programmer Intern",
+            "content": "Internship \n Samarth EGov • India \n\n Feb 2022 — Jul 2022 \n\n Worked for six months at an Ed-Tech company, enhancing website design and functionality while maintaining and fixing issues in the existing website.\n Modified existing websites and portals for Central and State Universities. \n Added new features to university portals according to institutional requirements. \n Enhanced portal interfaces and user experiences based on design requirements. \n Reduced portal response times to improve loading performance. \n Designed and developed new portals based on Central and State University requirements. \n\n HTML5 CSS3 JavaScript Website Testing Debugging"
+          },
+          {
+            "heading": "Process Associate",
+            "content": "Full-Time \n Sopra Steria • India \n\n Jul 2018 — Nov 2020 \n\n Worked as a Process Associate for 2.4 years at Sopra Steria.\n Handled Safedig job packs, utility packs, and street packs. \n Created Safedig packs using the easting and northing details provided by email, then uploaded them to Salesforce and Box. \n Processed job pack requests by locating the required area from easting and northing coordinates and communicating completion by email. \n Processed Bot job packs and resolved errors encountered during BOT or RPA (Robotic Process Automation) runs. \n Audited completed job packs, provided associate feedback, and marked quality failures when errors were found. \n Guided the team in resolving questions related to job packs and cases. \n Created street packs from client-provided easting and northing coordinates, uploaded them to tools such as Appcan and Box, and notified clients. \n\n Process Management Quality Assurance Team Collaboration"
+          },
+          {
+            "heading": "Operation Representative",
+            "content": "Full-Time \n Concentrix • India \n\n Feb 2017 — Feb 2018 \n\n Worked as an Operation Representative for one year at Concentrix.\n Handled Jio customer accounts related to data usage and the status of new Jio SIM cards. \n Provided resolutions for previous Service Requests (SR) within the required timelines. \n Provided information about new Jio plan offers. \n Resolved escalated calls and provided appropriate resolutions for Service Requests (SR) and First Time Resolution (FTR) cases. \n\n Operations Customer Support Process Coordination"
+          },
+          {
+            "heading": "MCA",
+            "content": "Education \n IGNOU • India \n\n 2021 \n\n Master of Computer Applications from IGNOU.\n Completed MCA in 2021. \n\n Computer Applications Software Development Database Systems"
+          },
+          {
+            "heading": "BCA",
+            "content": "Education \n CCS University • India \n\n 2016 \n\n Bachelor of Computer Applications from CCS University.\n Completed BCA in 2016. \n\n Computer Applications Web Development Database Systems"
+          },
+          {
+            "heading": "Senior Secondary",
+            "content": "Education \n CBSE Board • India \n\n 2013 \n\n Completed Senior Secondary education under the CBSE Board.\n Completed Senior Secondary education in 2013. \n\n Senior Secondary Education"
+          },
+          {
+            "heading": "Secondary",
+            "content": "Education \n CBSE Board • India \n\n 2011 \n\n Completed Secondary education under the CBSE Board.\n Completed Secondary education in 2011. \n\n Secondary Education \n\n \n \n 06 // Direct Contact"
+          },
+          {
+            "heading": "Let's Start a Conversation",
+            "content": "I am actively looking for web development opportunities and ready to join your team. Reach out directly through phone, WhatsApp, or email.\n\n \n Available to Call \n Contact Number"
+          },
+          {
+            "heading": "+91 8595196640",
+            "content": "Direct mobile line for discussions, interview calls, and urgent inquiries.\n\n Call Directly Copy \n\n \n Quick Response \n Email Address"
+          },
+          {
+            "heading": "avinashfeb03@gmail.com",
+            "content": "Send job offers, project specifications, or collaboration details anytime.\n\n Send Email Copy"
+          },
+          {
+            "heading": "Available for Full-Time Roles & Projects",
+            "content": "Trained in Full Stack Web Development with complete end-to-end knowledge.\n\n LinkedIn GitHub"
+          }
+        ],
+        "emails": [
+          "avinashfeb03@gmail.com"
+        ],
+        "socialLinks": [
+          "https://github.com/avinashfeb3",
+          "https://www.linkedin.com/in/avinash-singh-59645b237/"
+        ],
+        "crawledAt": 1797777810808
+      }
+    ],
+    "lastSyncedAt": 1797777810808,
+    "lastError": null,
+    "createdAt": 1797777780337
+  }
+]
