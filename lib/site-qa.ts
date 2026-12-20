@@ -38,13 +38,10 @@ interface SectionEntry {
 
 function formatGroupAnswer(
   groupTitle: string,
-  entries: SectionEntry[],
-  siteUrl: string
+  entries: SectionEntry[]
 ): string {
   const intro = entries.find((e) => !e.section.parentHeading);
   const children = entries.filter((e) => Boolean(e.section.parentHeading));
-  const sources = new Map<string, string>();
-  entries.forEach((e) => sources.set(e.page.url, e.page.title));
 
   const lines: string[] = [`### ${groupTitle}`];
 
@@ -76,14 +73,6 @@ function formatGroupAnswer(
     lines.push(merged);
   }
 
-  const sourceLinks =
-    sources.size > 0
-      ? Array.from(sources.entries())
-          .map(([url, title]) => `[${title}](${url})`)
-          .join(" · ")
-      : `[${siteUrl}](${siteUrl})`;
-
-  lines.push(`---\n*Source: ${sourceLinks}*`);
   return lines.join("\n\n");
 }
 
@@ -212,7 +201,6 @@ export function answerFromWebsite(question: string, site: WebsiteBot): string {
             .join("\n")}`
         );
       }
-      parts.push(`---\n*Source: [${homepage.title}](${homepage.url})*`);
       return parts.join("\n\n");
     }
   }
@@ -228,8 +216,8 @@ export function answerFromWebsite(question: string, site: WebsiteBot): string {
       lower.includes(e.section.heading.toLowerCase())
   );
   if (exactChildMatch) {
-    const { page, section } = exactChildMatch;
-    return `### ${section.heading}\n*${section.parentHeading}*\n\n${section.content}\n\n---\n*Source: [${page.title}](${page.url})*`;
+    const { section } = exactChildMatch;
+    return `### ${section.heading}\n*${section.parentHeading}*\n\n${section.content}`;
   }
 
   // 3. Dedicated category / parent-group intents (returns ALL items under that section!)
@@ -244,7 +232,7 @@ export function answerFromWebsite(question: string, site: WebsiteBot): string {
       /\b(projects?|portfolio|case stud(?:y|ies)|implementations?)\b/i
     );
     if (group) {
-      return formatGroupAnswer(group.title, group.entries, site.url);
+      return formatGroupAnswer(group.title, group.entries);
     }
   }
 
@@ -254,7 +242,7 @@ export function answerFromWebsite(question: string, site: WebsiteBot): string {
       /\b(skills?|tools?|frameworks?|modern stacks?|tech stack|technolog(?:y|ies)|arsenal)\b/i
     );
     if (group) {
-      return formatGroupAnswer(group.title, group.entries, site.url);
+      return formatGroupAnswer(group.title, group.entries);
     }
   }
 
@@ -264,7 +252,7 @@ export function answerFromWebsite(question: string, site: WebsiteBot): string {
       /\b(services?|expertise|solutions?|pricing|plans?)\b/i
     );
     if (group) {
-      return formatGroupAnswer(group.title, group.entries, site.url);
+      return formatGroupAnswer(group.title, group.entries);
     }
   }
 
@@ -280,7 +268,7 @@ export function answerFromWebsite(question: string, site: WebsiteBot): string {
           ))
     );
     if (eduEntries.length > 0) {
-      return formatGroupAnswer("Education", eduEntries, site.url);
+      return formatGroupAnswer("Education", eduEntries);
     }
   }
 
@@ -290,7 +278,7 @@ export function answerFromWebsite(question: string, site: WebsiteBot): string {
       /\b(experience|track record|career|work)\b/i
     );
     if (group) {
-      return formatGroupAnswer(group.title, group.entries, site.url);
+      return formatGroupAnswer(group.title, group.entries);
     }
   }
 
@@ -313,13 +301,13 @@ export function answerFromWebsite(question: string, site: WebsiteBot): string {
       )
     ).slice(0, 6);
 
-    return `### About ${site.name}\n\n${intro}\n\n${
+    return `### About ${site.name}\n\n${intro}${
       topGroups.length > 0
-        ? `#### Key Sections on This Website\n${topGroups
+        ? `\n\n#### Key Sections on This Website\n${topGroups
             .map((h) => `- ${h}`)
-            .join("\n")}\n\n`
+            .join("\n")}`
         : ""
-    }---\n*Source: [${homepage.title}](${homepage.url})*`;
+    }`;
   }
 
   // 5. Ranked keyword & phrase retrieval across all crawled sections
@@ -396,19 +384,16 @@ export function answerFromWebsite(question: string, site: WebsiteBot): string {
       (e) => e.section.parentHeading === topSection.heading
     );
     if (children.length >= 2) {
-      return formatGroupAnswer(
-        topSection.heading,
-        [scored[0].entry, ...children],
-        site.url
-      );
+      return formatGroupAnswer(topSection.heading, [
+        scored[0].entry,
+        ...children,
+      ]);
     }
   }
 
   const topMatches = scored.slice(0, 3);
-  const uniqueSources = new Map<string, string>();
 
   const answerBlocks = topMatches.map(({ entry }) => {
-    uniqueSources.set(entry.page.url, entry.page.title);
     const snippet = summarizeSnippet(entry.section.content, queryTokens);
     const label = entry.section.parentHeading
       ? `${entry.section.heading} *(${entry.section.parentHeading})*`
@@ -416,9 +401,5 @@ export function answerFromWebsite(question: string, site: WebsiteBot): string {
     return `#### ${label}\n${snippet}`;
   });
 
-  const sourcesLine = Array.from(uniqueSources.entries())
-    .map(([url, title]) => `[${title}](${url})`)
-    .join(" · ");
-
-  return `${answerBlocks.join("\n\n")}\n\n---\n*Sources: ${sourcesLine}*`;
+  return answerBlocks.join("\n\n");
 }
