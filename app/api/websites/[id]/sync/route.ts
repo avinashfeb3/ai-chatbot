@@ -25,6 +25,7 @@ export async function POST(
       ...current,
       url: result.normalizedUrl,
       pages: result.pages,
+      starterQuestions: result.starterQuestions,
       lastSyncedAt: Date.now(),
       lastError: null,
     };

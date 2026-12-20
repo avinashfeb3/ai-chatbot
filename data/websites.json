@@ -1,16 +1,17 @@
 [
   {
-    "id": "avinash-singh-portfo-07a1",
+    "id": "avinash-portfolio",
     "name": "Avinash Singh Portfolio",
     "url": "https://avinashsingh.vercel.app/",
-    "botName": "Avinash Singh Portfolio Assistant",
-    "botSubtitle": "Answers from avinashsingh.vercel.app",
-    "welcomeMessage": "Hi! Ask me anything about Avinash Singh Portfolio. I answer directly from the website's live content.",
+    "botName": "Avinash AI",
+    "botSubtitle": "Ask about Avinash's work & skills",
+    "welcomeMessage": "Hi! I'm Avinash Singh's portfolio assistant. Ask me about his skills, projects, experience, or how to get in touch.",
     "accentColor": "indigo",
     "starterQuestions": [
-      "What is Avinash Singh Portfolio about?",
-      "How can I contact you?",
-      "What topics or projects are on this site?"
+      "Tell me about Featured Projects & System Implementations",
+      "Tell me about Tools, Frameworks & Modern Stacks",
+      "Tell me about High-Impact Services Engineered For Scale & Speed",
+      "Tell me about Work Experience & Track Record"
     ],
     "enabled": true,
     "pages": [
@@ -175,11 +176,11 @@
           "https://github.com/avinashfeb3",
           "https://www.linkedin.com/in/avinash-singh-59645b237/"
         ],
-        "crawledAt": 1797777810808
+        "crawledAt": 1797778785497
       }
     ],
-    "lastSyncedAt": 1797777810808,
+    "lastSyncedAt": 1797778785497,
     "lastError": null,
-    "createdAt": 1797777780337
+    "createdAt": 1797778785497
   }
 ]

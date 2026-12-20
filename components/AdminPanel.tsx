@@ -4,6 +4,7 @@ import {
   Check,
   Code2,
   Copy,
+  ExternalLink,
   FileText,
   Globe,
   LayoutGrid,
@@ -58,6 +59,8 @@ export function AdminPanel({ username }: AdminPanelProps) {
   // Actions
   const [saving, setSaving] = useState(false);
   const [syncingId, setSyncingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [origin, setOrigin] = useState("https://your-chatbot-host.com");
   const [feedback, setFeedback] = useState<{
@@ -176,13 +179,19 @@ export function AdminPanel({ username }: AdminPanelProps) {
   };
 
   const handleDeleteWebsite = async (id: string) => {
+    setDeletingId(id);
     setFeedback(null);
     try {
       const res = await fetch(`/api/websites/${encodeURIComponent(id)}`, {
         method: "DELETE",
       });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
-        showMessage("error", "Failed to delete website.");
+        if (res.status === 401) {
+          router.replace("/");
+          return;
+        }
+        showMessage("error", data.error || "Failed to delete website.");
         return;
       }
       setWebsites((prev) => {
@@ -190,11 +199,17 @@ export function AdminPanel({ username }: AdminPanelProps) {
         if (selectedId === id) {
           setSelectedId(next[0]?.id ?? null);
         }
+        if (next.length === 0) {
+          setTab("websites");
+        }
         return next;
       });
-      showMessage("success", "Website removed.");
+      setConfirmDeleteId(null);
+      showMessage("success", "Website deleted successfully.");
     } catch {
       showMessage("error", "Network error while deleting website.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -279,6 +294,8 @@ export function AdminPanel({ username }: AdminPanelProps) {
     { id: "knowledge", label: "Synced URL Data", icon: FileText },
     { id: "embed", label: "Embed Code", icon: Code2 },
   ];
+
+  const liveViewUrl = selectedSite ? `${origin}/view/${selectedSite.id}` : "";
 
   const htmlBubbleSnippet = selectedSite
     ? `<script src="${origin}/widget.js" data-site-id="${selectedSite.id}" defer></script>`
@@ -672,6 +689,15 @@ export function AdminPanel({ username }: AdminPanelProps) {
                           >
                             Embed
                           </button>
+                          <a
+                            href={`/view/${site.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                          >
+                            <ExternalLink className="h-3 w-3" />
+                            Live View
+                          </a>
                           <button
                             type="button"
                             onClick={() => void handleSyncWebsite(site.id)}
@@ -685,14 +711,39 @@ export function AdminPanel({ username }: AdminPanelProps) {
                             />
                             Sync
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleDeleteWebsite(site.id)}
-                            className="ml-auto rounded-lg p-1.5 text-gray-400 hover:bg-rose-50 hover:text-rose-600"
-                            title="Delete website"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                          {confirmDeleteId === site.id ? (
+                            <div className="ml-auto flex items-center gap-1">
+                              <button
+                                type="button"
+                                disabled={deletingId === site.id}
+                                onClick={() => void handleDeleteWebsite(site.id)}
+                                className="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+                              >
+                                {deletingId === site.id
+                                  ? "Deleting..."
+                                  : "Confirm"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={deletingId === site.id}
+                              onClick={() => setConfirmDeleteId(site.id)}
+                              className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-gray-500 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-60"
+                              title="Delete website"
+                              aria-label={`Delete ${site.name}`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Delete
+                            </button>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -878,7 +929,38 @@ export function AdminPanel({ username }: AdminPanelProps) {
                 </div>
               </div>
 
-              <div className="flex justify-end border-t border-gray-200 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4">
+                {confirmDeleteId === selectedSite.id ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={deletingId === selectedSite.id}
+                      onClick={() => void handleDeleteWebsite(selectedSite.id)}
+                      className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-60"
+                    >
+                      {deletingId === selectedSite.id
+                        ? "Deleting..."
+                        : "Confirm Delete"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteId(selectedSite.id)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete Website
+                  </button>
+                )}
+
                 <button
                   type="submit"
                   disabled={saving}
@@ -991,6 +1073,53 @@ export function AdminPanel({ username }: AdminPanelProps) {
             </section>
           ) : (
             <section className="space-y-4">
+              {/* Zero-Code Live Wrapper URL */}
+              <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-2xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-900">
+                      No Code Access? Shareable Live Website + Floating Bubble Link
+                    </h3>
+                    <p className="mt-0.5 text-xs text-gray-500">
+                      Opens <strong>{selectedSite.url}</strong> full-screen with
+                      your floating chat bubble on top — zero edits to the
+                      original website required.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={`/view/${selectedSite.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      Open
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopy("view", liveViewUrl)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100"
+                    >
+                      {copiedKey === "view" ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          Copy
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+                <pre className="mt-3 overflow-x-auto rounded-xl border border-gray-200 bg-gray-50 p-3.5 font-mono text-xs text-emerald-800">
+                  <code>{liveViewUrl}</code>
+                </pre>
+              </div>
+
               {/* 1-Line Floating Bubble Script */}
               <div className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-2xs">
                 <div className="flex items-center justify-between gap-2">

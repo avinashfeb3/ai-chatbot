@@ -4,7 +4,6 @@ import {
   ArrowUp,
   Globe,
   MessageCircle,
-  RotateCcw,
   Sparkles,
   Square,
   X,
@@ -118,11 +117,6 @@ export function PortfolioChatWidget({
     abortRef.current = null;
     setIsStreaming(false);
   }, []);
-
-  const resetChat = () => {
-    stopGeneration();
-    setMessages([]);
-  };
 
   const sendMessage = useCallback(
     async (textOverride?: string) => {
@@ -265,19 +259,8 @@ export function PortfolioChatWidget({
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          {messages.length > 0 && (
-            <button
-              type="button"
-              onClick={resetChat}
-              className="rounded-lg p-1.5 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
-              title="Reset conversation"
-              aria-label="Reset conversation"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
-          )}
-          {!embedded && (
+        {!embedded && (
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setIsOpen(false)}
@@ -286,8 +269,8 @@ export function PortfolioChatWidget({
             >
               <X className="h-4.5 w-4.5" />
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Messages */}

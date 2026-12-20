@@ -73,12 +73,11 @@ export async function POST(request: Request) {
     accentColor: sanitizeAccent(body.accentColor),
     starterQuestions:
       Array.isArray(body.starterQuestions) && body.starterQuestions.length > 0
-        ? body.starterQuestions.map((q) => String(q).trim()).filter(Boolean).slice(0, 4)
-        : [
-            `What is ${siteName} about?`,
-            "How can I contact you?",
-            "What topics or projects are on this site?",
-          ],
+        ? body.starterQuestions
+            .map((q) => String(q).trim())
+            .filter(Boolean)
+            .slice(0, 4)
+        : crawlResult.starterQuestions,
     enabled: true,
     pages: crawlResult.pages,
     lastSyncedAt: now,

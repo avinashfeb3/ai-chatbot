@@ -216,10 +216,105 @@ function extractSections(html: string, pageTitle: string): CrawledSection[] {
   return sections.slice(0, 40);
 }
 
+const NOISY_HEADING =
+  /^(home|menu|navigation|skip to|copyright|all rights|privacy|terms|404|error|loading|close|search|\+?\d[\d\s()-]{6,})$/i;
+
+function isCleanHeading(heading: string, pageTitle: string): boolean {
+  const h = heading.trim();
+  if (h.length < 4 || h.length > 72) return false;
+  if (h.includes("@") || /^https?:\/\//i.test(h)) return false;
+  if (NOISY_HEADING.test(h)) return false;
+  if (pageTitle && h.toLowerCase() === pageTitle.toLowerCase()) return false;
+  return true;
+}
+
+function formatHeadingQuestion(heading: string): string {
+  const clean = heading.replace(/[:.\s]+$/, "").trim();
+  if (clean.endsWith("?")) return clean;
+  if (/^(what|how|who|why|when|where)\b/i.test(clean)) return `${clean}?`;
+  if (/\b(skill|tool|framework|stack|tech|service|feature|pricing|plan|product)\b/i.test(clean)) {
+    return `What are the ${clean}?`;
+  }
+  return `Tell me about ${clean}`;
+}
+
+export function generateStarterQuestions(
+  pages: CrawledPage[],
+  siteName: string
+): string[] {
+  const questions: string[] = [];
+  const seen = new Set<string>();
+
+  const addQuestion = (q: string) => {
+    const normalized = q.trim().toLowerCase();
+    if (!q.trim() || seen.has(normalized) || questions.length >= 4) return;
+    seen.add(normalized);
+    questions.push(q.trim());
+  };
+
+  const candidates: string[] = [];
+  const seenHeadings = new Set<string>();
+  for (const page of pages) {
+    for (const sec of page.sections) {
+      const h = sec.heading.trim();
+      const key = h.toLowerCase();
+      if (!seenHeadings.has(key) && isCleanHeading(h, page.title)) {
+        seenHeadings.add(key);
+        candidates.push(h);
+      }
+    }
+  }
+
+  // Prioritize key high-signal section categories if present on the site
+  const priorityPatterns = [
+    /\b(projects?|portfolio|case stud(?:y|ies)|implementations?)\b/i,
+    /\b(skills?|tools?|frameworks?|stacks?|technolog(?:y|ies))\b/i,
+    /\b(services?|features?|solutions?|pricing|plans?|offers?)\b/i,
+    /\b(experience|track record|career|about|education|faqs?)\b/i,
+  ];
+
+  for (const pattern of priorityPatterns) {
+    const match = candidates.find((h) => pattern.test(h));
+    if (match) {
+      addQuestion(formatHeadingQuestion(match));
+    }
+  }
+
+  // Fill remaining slots with top crawled headings (e.g. FAQ questions or main topics)
+  for (const h of candidates) {
+    if (questions.length >= 3) break;
+    addQuestion(formatHeadingQuestion(h));
+  }
+
+  // Add contact question if emails or social links were discovered
+  const hasContact = pages.some(
+    (p) =>
+      p.emails.length > 0 ||
+      p.socialLinks.length > 0 ||
+      p.sections.some((s) => /contact|conversation|reach|hire/i.test(s.heading))
+  );
+  if (hasContact && questions.length < 4) {
+    addQuestion("How can I contact you?");
+  }
+
+  // Fallback if a minimal page had very few headings
+  if (questions.length === 0) {
+    addQuestion(`What is ${siteName} about?`);
+    addQuestion("How can I contact you?");
+  }
+
+  return questions.slice(0, 4);
+}
+
 export async function crawlWebsite(
   rawUrl: string,
   maxPages = 5
-): Promise<{ pages: CrawledPage[]; siteTitle: string; normalizedUrl: string }> {
+): Promise<{
+  pages: CrawledPage[];
+  siteTitle: string;
+  normalizedUrl: string;
+  starterQuestions: string[];
+}> {
   const normalizedUrl = normalizeWebsiteUrl(rawUrl);
   const origin = new URL(normalizedUrl).origin;
   const limit = Math.min(10, Math.max(1, Math.floor(maxPages)));
@@ -304,9 +399,11 @@ export async function crawlWebsite(
     );
   }
 
+  const siteTitle = pages[0].title;
   return {
     pages,
-    siteTitle: pages[0].title,
+    siteTitle,
     normalizedUrl,
+    starterQuestions: generateStarterQuestions(pages, siteTitle),
   };
 }

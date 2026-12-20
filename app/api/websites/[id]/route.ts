@@ -123,13 +123,20 @@ export async function DELETE(
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { id } = await context.params;
-  const sites = await readWebsites();
-  const next = sites.filter((s) => s.id !== id);
-  if (next.length === sites.length) {
-    return Response.json({ error: "Website not found." }, { status: 404 });
-  }
+  try {
+    const { id } = await context.params;
+    const decodedId = decodeURIComponent(id);
+    const sites = await readWebsites();
+    const next = sites.filter((s) => s.id !== decodedId);
+    if (next.length === sites.length) {
+      return Response.json({ error: "Website not found." }, { status: 404 });
+    }
 
-  await writeWebsites(next);
-  return Response.json({ ok: true });
+    await writeWebsites(next);
+    return Response.json({ ok: true, deletedId: decodedId });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to delete website.";
+    return Response.json({ error: message }, { status: 500 });
+  }
 }
